@@ -279,10 +279,13 @@
 
                 <div class="stat-item">
                     <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-icon-blue"><i class="fas fa-receipt"></i></div>
+                        <div class="stat-icon bg-icon-blue">
+                            <i class="fas fa-receipt"></i>
+                        </div>
                         <span class="text-muted fw-semibold">Transaksi Terpakai</span>
                     </div>
-                    <span class="fw-bold">0 Transaksi</span>
+                    {{-- Menampilkan jumlah transaksi yang menggunakan promo ini --}}
+                    <span class="fw-bold">{{ $transaksiTerpakai }} Transaksi</span>
                 </div>
             </div>
         </div>

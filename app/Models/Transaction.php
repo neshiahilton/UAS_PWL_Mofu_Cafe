@@ -27,19 +27,25 @@ class Transaction extends Model
     ];
 
     /**
-     * Relasi ke Detail Item
+     * Relasi ke User (Kasir)
      */
-    public function details(): HasMany
-    {
-        return $this->hasMany(TransactionDetail::class, 'transaction_id');
-    }
-
-    public function cashier(): BelongsTo
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function member(): BelongsTo
+    /**
+     * Relasi ke Detail Transaksi
+     */
+    public function details()
+    {
+        return $this->hasMany(TransactionDetail::class, 'transaction_id');
+    }
+
+    /**
+     * Relasi ke Member
+     */
+    public function member()
     {
         return $this->belongsTo(Member::class, 'member_id');
     }

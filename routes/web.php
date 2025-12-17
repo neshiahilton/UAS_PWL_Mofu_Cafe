@@ -42,5 +42,6 @@ Route::middleware(['auth'])->group(function () {
 
     // Route untuk update stok spesifik
     Route::put('/menu/{id}/update-stock', [App\Http\Controllers\MenuController::class, 'updateStock'])->name('menu.updateStock');
+    Route::get('/transactions/{id}', [App\Http\Controllers\TransactionController::class, 'show'])->name('transactions.show');
 
 });

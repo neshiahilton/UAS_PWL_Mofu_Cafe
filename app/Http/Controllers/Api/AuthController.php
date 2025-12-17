@@ -9,6 +9,31 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
+
+    public function register(Request $request)
+    {
+        // Validasi data yang masuk
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|unique:users',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        // Simpan ke database
+        $user = \App\Models\User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password), // Enkripsi password
+            'role' => 'kasir',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Registrasi berhasil!',
+            'user' => $user
+        ], 201);
+    }
+
     // POST /api/login
     public function login(Request $request)
     {

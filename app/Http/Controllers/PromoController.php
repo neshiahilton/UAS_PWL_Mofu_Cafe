@@ -63,10 +63,18 @@ class PromoController extends Controller
      */
     public function show(string $id): View
     {
-        $promo = Promo::findOrFail($id);
-        $menu = Promo::with('menus')->findOrFail($id);
+        // 1. Ambil data promo beserta menu yang terhubung (Eager Loading)
+        $promo = Promo::with('menus')->findOrFail($id);
 
-        return view('promos.show', compact('promo', 'menu'));
+        // 2. Ambil semua ID menu yang terikat dengan promo ini
+        $menuIds = $promo->menus->pluck('id');
+
+        // 3. Hitung berapa kali menu-menu tersebut muncul di tabel TransactionDetail
+        // Ini merepresentasikan berapa kali promo tersebut "terpakai" dalam transaksi
+        $transaksiTerpakai = \App\Models\TransactionDetail::whereIn('menu_id', $menuIds)->count();
+
+        // 4. Kirim variabel ke view
+        return view('promos.show', compact('promo', 'transaksiTerpakai'));
     }
 
     /**

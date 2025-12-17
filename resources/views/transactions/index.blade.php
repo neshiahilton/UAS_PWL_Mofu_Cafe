@@ -1,308 +1,342 @@
 @extends('layouts.app')
 
-@section('title', 'Mesin Kasir - Mofu Cafe')
-
-
-<style>
-    /* Layout Kasir */
-    .product-card {
-        cursor: pointer; transition: 0.2s; border: 1px solid #F3F4F6;
-        border-radius: 12px; overflow: hidden; background: white;
-    }
-    .product-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: #D1D5DB; }
-    
-    .product-img { height: 120px; object-fit: cover; width: 100%; }
-    
-    .cart-section {
-        background-color: white; border-radius: 16px; 
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05); height: calc(100vh - 100px); 
-        position: sticky; top: 20px; display: flex; flex-direction: column;
-    }
-
-    .cart-items { flex: 1; overflow-y: auto; padding: 0 1rem; }
-    
-    .qty-btn {
-        width: 24px; height: 24px; border-radius: 50%; border: 1px solid #ddd;
-        background: white; font-size: 0.8rem; display: flex; align-items: center; justify-content: center;
-        cursor: pointer;
-    }
-    .qty-btn:hover { background: #f9f9f9; }
-</style>
-
+@section('title', 'Riwayat Transaksi - Mofu Cafe')
 
 @section('content')
-<div class="row g-4">
-    
-    {{-- === BAGIAN KIRI: DAFTAR PRODUK === --}}
-    <div class="col-md-8">
-        {{-- Search Bar --}}
-        <div class="input-group mb-4 shadow-sm">
-            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-search text-muted"></i></span>
-            <input type="text" id="searchProduct" class="form-control border-0 py-3" placeholder="Cari menu kopi, snack..." onkeyup="filterProduct()">
-        </div>
+<style>
+    /* Styling khusus sesuai gambar referensi */
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
 
-        {{-- Grid Produk --}}
-        <div class="row g-3" id="productGrid">
-            @foreach($menus as $menu)
-                {{-- Logic Stok: Kalau habis, gak bisa diklik --}}
-                <div class="col-md-4 col-sm-6 product-item" 
-                     data-name="{{ strtolower($menu->name) }}"
-                     onclick="{{ $menu->stock > 0 ? 'addToCart('.$menu->id.', \''.addslashes($menu->name).'\', '.$menu->final_price.', '.$menu->stock.')' : '' }}">
-                    
-                    <div class="product-card h-100 {{ $menu->stock <= 0 ? 'opacity-50' : '' }}">
-                        <div class="position-relative">
-                            @if($menu->image)
-                                <img src="{{ asset('storage/menu_images/'.$menu->image) }}" class="product-img">
-                            @else
-                                <div class="product-img bg-light d-flex align-items-center justify-content-center text-muted">
-                                    <i class="fas fa-coffee fa-2x"></i>
-                                </div>
-                            @endif
-                            
-                            {{-- Badge Stok Habis --}}
-                            @if($menu->stock <= 0)
-                                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50 text-white fw-bold">
-                                    HABIS
-                                </div>
-                            @endif
-                            
-                            {{-- Badge Promo --}}
-                            @if($menu->promo)
-                                <div class="position-absolute top-0 end-0 bg-danger text-white px-2 py-1 small fw-bold rounded-bottom-start">
-                                    -{{ $menu->promo->discount_percentage }}%
-                                </div>
-                            @endif
-                        </div>
-                        
-                        <div class="p-3">
-                            <h6 class="fw-bold text-dark mb-1">{{ $menu->name }}</h6>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="text-primary fw-bold">Rp {{ number_format($menu->final_price, 0, ',', '.') }}</div>
-                                <small class="text-muted">Stok: {{ $menu->stock }}</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .bg-light-green { background-color: #E8F5E9; color: #2E7D32; }
+    .bg-light-blue { background-color: #E3F2FD; color: #1565C0; }
+    .bg-light-orange { background-color: #FFF3E0; color: #EF6C00; }
+
+    .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 25px;
+        border: 1px solid #F1F1F1;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        padding: 0;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+
+    .table thead th {
+        background-color: #F8F9FA;
+        color: #6C757D;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 15px 20px;
+        border: none;
+    }
+
+    .table tbody td {
+        padding: 15px 20px;
+        vertical-align: middle;
+        border-bottom: 1px solid #F8F9FA;
+        font-size: 13px;
+    }
+
+    .invoice-id { color: #8B5E3C; font-weight: 600; }
+    
+    .member-badge {
+        font-size: 11px;
+        background: #F1F1F1;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: #6C757D;
+    }
+
+    /* Tombol Mata (View Detail) */
+    .btn-view-detail {
+        background: #F3F4F6;
+        color: #6B7280;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+    .btn-view-detail:hover {
+        background: #E5E7EB;
+        color: #111827;
+        transform: scale(1.1);
+    }
+</style>
+
+@section('content')
+<div class="content-card">    
+    
+    {{-- Header Section --}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Riwayat Transaksi</h4>
+            <p class="text-muted mb-0">Pantau penjualan dan detail struk.</p>
+        </div> 
     </div>
 
-    {{-- === BAGIAN KANAN: KERANJANG (CART) === --}}
+<div class="row g-4 mb-4">
     <div class="col-md-4">
-        <form action="{{ route('transactions.store') }}" method="POST" id="checkoutForm">
-            @csrf
-            
-            <div class="cart-section">
-                {{-- Header Keranjang --}}
-                <div class="p-4 border-bottom bg-white rounded-top-4">
-                    <h5 class="fw-bold mb-3" style="color: #5A4635;"><i class="fas fa-shopping-cart me-2"></i>Current Order</h5>
-                    
-                    {{-- Pilih Member --}}
-                    <div class="form-group">
-                        <select class="form-select form-select-sm" name="member_id" id="memberSelect">
-                            <option value="">- Tamu (Tanpa Member) -</option>
-                            @foreach($members as $member)
-                                <option value="{{ $member->id }}">{{ $member->name }} (Poin: {{ $member->points }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                {{-- List Item (Diisi JS) --}}
-                <div class="cart-items py-3">
-                    <table class="table table-borderless align-middle mb-0">
-                        <tbody id="cartTableBody">
-                            {{-- Item akan muncul di sini via JS --}}
-                        </tbody>
-                    </table>
-                    
-                    {{-- Pesan Kosong --}}
-                    <div id="emptyCartMsg" class="text-center text-muted py-5">
-                        <i class="fas fa-basket-shopping fa-3x mb-3 opacity-25"></i>
-                        <p class="small">Belum ada item dipilih</p>
-                    </div>
-                </div>
-
-                {{-- Footer Total & Tombol --}}
-                <div class="p-4 border-top bg-light rounded-bottom-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Subtotal</span>
-                        <span class="fw-bold" id="subtotalDisplay">Rp 0</span>
-                    </div>
-                    {{-- Input Uang Bayar (Opsional buat hitung kembalian di layar) --}}
-                    <div class="mb-3">
-                        <input type="number" class="form-control" id="payAmount" placeholder="Uang Tunai (Rp)" oninput="calcChange()">
-                        <div class="text-end small text-success fw-bold mt-1" id="changeDisplay">Kembalian: Rp 0</div>
-                    </div>
-
-                    {{-- Hidden Input untuk kirim data keranjang ke Controller --}}
-                    <input type="hidden" name="cart_data" id="cartDataInput">
-                    <input type="hidden" name="total_amount" id="totalAmountInput">
-
-                    <button type="button" onclick="submitCheckout()" class="btn w-100 py-3 fw-bold text-white shadow-sm" style="background-color: #8B5E3C;">
-                        BAYAR SEKARANG
-                    </button>
-                </div>
+        <div class="stat-card">
+            <div class="icon-box bg-light-green">
+                <i class="bi bi-cash-stack"></i>
             </div>
-        </form>
+            <div>
+                <small class="text-muted d-block">Total Penjualan</small>
+                <h4 class="fw-bold mb-0">Rp {{ number_format($transactions->sum('total_amount'), 0, ',', '.') }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="icon-box bg-light-blue">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block">Transaksi Sukses</small>
+                <h4 class="fw-bold mb-0">{{ $transactions->total() }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="icon-box bg-light-orange">
+                <i class="bi bi-cart3"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block">Rata-rata Order</small>
+                @php 
+                    $avg = $transactions->total() > 0 ? $transactions->sum('total_amount') / $transactions->total() : 0;
+                @endphp
+                <h4 class="fw-bold mb-0">Rp {{ number_format($avg, 0, ',', '.') }}</h4>
+            </div>
+        </div>
     </div>
 </div>
-@endsection
 
-@section('scripts')
-<script>
-    // === STATE KERANJANG ===
-    let cart = []; // Array untuk menyimpan item belanja
+    <form action="{{ route('transactions.index') }}" method="GET" class="row g-3">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 rounded-start-3 ps-3"><i class="fas fa-search text-muted"></i></span>
+                <input type="text" name="search" class="form-control border-start-0" placeholder="Cari No. Invoice..." value="{{ request('search') }}">
+            </div>
+        </div>    
+        <div class="col-md-3">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 rounded-start-3 ps-3"><i class="bi bi-calendar3"></i></span>
+                <input type="date" name="date" class="form-control border-start-0" value="{{ request('date') }}">
+            </div>
+        </div>
+    </form>
 
-    // 1. Fungsi Tambah ke Keranjang
-    function addToCart(id, name, price, maxStock) {
-        // Cek apakah item sudah ada di cart?
-        let existingItem = cart.find(item => item.id === id);
+<div class="table-container">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Waktu</th>
+                <th>Pelanggan</th>
+                <th>Kasir</th>
+                <th>Total</th>
+                <th class="text-center">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($transactions as $trans)
+            <tr>
+                <td class="invoice-id">#{{ $trans->invoice_code }}</td>
+                <td>{{ $trans->created_at->format('H:i A') }}</td>
+                <td>
+                    <div class="fw-bold">{{ $trans->member->name ?? 'Guest' }}</div>
+                    <span class="member-badge">{{ $trans->member_id ? 'Member' : 'Umum' }}</span>
+                </td>
+                <td>{{ $trans->user->name ?? 'Admin' }}</td>
+                <td class="fw-bold">Rp {{ number_format($trans->total_amount, 0, ',', '.') }}</td>
+                <td class="text-center">
+                    <button type="button" 
+                            class="btn-view-detail" 
+                            onclick="openTransactionModal(this)"
+                            data-invoice="{{ $trans->invoice_code }}"
+                            data-date="{{ $trans->created_at->format('d M Y, H:i A') }}"
+                            data-kasir="{{ $trans->user->name ?? 'Admin' }}"
+                            data-member="{{ $trans->member->name ?? '-' }}"
+                            data-email="{{ $trans->member ? $trans->member->email : '-' }}"
+                            data-total="{{ $trans->total_amount }}"
+                            data-items='@json($trans->details->map(function($item){ 
+                                return [
+                                    "name" => $item->menu->name,
+                                    "qty" => $item->quantity,
+                                    "price" => $item->price_snapshot
+                                ];
+                            }))'>
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="6" class="text-center py-5 text-muted">Tidak ada data transaksi.</td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+    {{-- Footer Pagination --}}
+    <div class="d-flex justify-content-between align-items-center pt-4 mt-2">
+        <div class="text-muted small">
+            Menampilkan <strong>{{ $transactions->firstItem() }}-{{ $transactions->lastItem() }}</strong> dari <strong>{{ $transactions->total() }}</strong> Menu
+        </div>
+        <div>
+            {{ $transactions->links('pagination::bootstrap-5') }}
+        </div>
+    </div>
 
-        if (existingItem) {
-            // Kalau sudah ada, cek stok dulu
-            if (existingItem.qty < maxStock) {
-                existingItem.qty++;
-            } else {
-                Swal.fire({ icon: 'error', title: 'Stok Habis!', text: 'Stok produk ini tidak mencukupi.', timer: 1500, showConfirmButton: false });
-            }
-        } else {
-            // Kalau belum ada, masukkan item baru
-            cart.push({ id: id, name: name, price: price, qty: 1, maxStock: maxStock });
-        }
-        updateCartUI();
-    }
+<div class="modal fade" id="showTransactionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header border-0 d-flex justify-content-between align-items-start" 
+                 style="background: linear-gradient(135deg, #8D5B44, #5A4635); color: white; padding: 20px;">
+                <div>
+                    <h5 class="fw-bold mb-0">Detail Transaksi</h5>
+                    <small id="modalInvoiceInfo" style="opacity: 0.8;"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
 
-    // 2. Fungsi Update Tampilan Keranjang (Render HTML)
-    function updateCartUI() {
-        const tbody = document.getElementById('cartTableBody');
-        const emptyMsg = document.getElementById('emptyCartMsg');
-        const subtotalDisplay = document.getElementById('subtotalDisplay');
-        
-        tbody.innerHTML = ''; // Bersihkan tabel lama
-        let total = 0;
-
-        if (cart.length === 0) {
-            emptyMsg.style.display = 'block';
-        } else {
-            emptyMsg.style.display = 'none';
-            
-            cart.forEach((item, index) => {
-                total += item.price * item.qty;
-                
-                // Buat baris HTML
-                let tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>
-                        <div class="fw-bold text-dark small">${item.name}</div>
-                        <div class="text-muted" style="font-size: 0.75rem;">Rp ${item.price.toLocaleString('id-ID')}</div>
-                    </td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
-                            <span class="fw-bold small" style="width: 20px; text-align: center;">${item.qty}</span>
-                            <button type="button" class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+            <div class="modal-body p-4" style="background-color: #fcfcfc;">
+                <div class="bg-white shadow-sm p-4 mb-4" style="border-radius: 12px; border: 1px dashed #eee;">
+                    <div id="itemList" class="mb-3">
                         </div>
-                    </td>
-                    <td class="text-end fw-bold small">
-                        Rp ${(item.price * item.qty).toLocaleString('id-ID')}
-                    </td>
-                    <td style="width: 10px;">
-                        <button type="button" class="btn btn-link text-danger p-0" onclick="removeItem(${index})">
-                            <i class="fas fa-times"></i>
+
+                    <hr style="border-top: 1px dashed #ddd;">
+
+                    <div class="d-flex justify-content-between mb-1 small text-muted">
+                        <span>Subtotal</span>
+                        <span id="modalSubtotal">Rp 0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small text-muted">
+                        <span>Promo</span>
+                        <span id="modalPromo" class="text-danger">-Rp 0</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0" style="color: #8D5B44;">Total Bayar</h5>
+                        <h5 class="fw-bold mb-0" style="color: #8D5B44;" id="modalTotal">Rp 0</h5>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-4 px-2">
+                    <div class="mb-1">Kasir: <span class="text-dark fw-semibold" id="modalKasir">-</span></div>
+                    <div class="mb-1">Member: <span class="text-dark fw-semibold" id="modalMember">-</span></div>
+                    <div>Status Email: <span class="badge bg-success-subtle text-success border border-success-subtle" 
+                                           style="font-size: 10px; padding: 2px 8px;" id="modalEmailStatus">Terkirim</span></div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button class="btn btn-outline-secondary w-100 fw-bold" style="border-radius: 8px; padding: 10px;">
+                            <i class="bi bi-printer me-2"></i> Cetak Ulang
                         </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+                    </div>
+                    <div class="col-6" id="btnEmailContainer">
+                        <button class="btn btn-dark w-100 fw-bold" 
+                                style="background: linear-gradient(135deg, #8D5B44, #5A4635); border: none; border-radius: 8px; padding: 10px;">
+                            <i class="bi bi-send me-2"></i> Kirim Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-        // Update Total di Layar
-        subtotalDisplay.innerText = 'Rp ' + total.toLocaleString('id-ID');
-        document.getElementById('totalAmountInput').value = total; // Simpan ke hidden input
-        calcChange(); // Hitung ulang kembalian jika ada input uang
+<script>
+function openTransactionModal(button) {
+    const invoice = button.getAttribute('data-invoice');
+    const date = button.getAttribute('data-date');
+    const kasir = button.getAttribute('data-kasir');
+    const memberName = button.getAttribute('data-member');
+    const email = button.getAttribute('data-email');
+    const total = parseFloat(button.getAttribute('data-total'));
+    const items = JSON.parse(button.getAttribute('data-items'));
+
+    // Info Header
+    document.getElementById('modalInvoiceInfo').innerText = `#${invoice} - ${date}`;
+    document.getElementById('modalKasir').innerText = kasir;
+
+    // --- LOGIKA MEMBER VS NON-MEMBER ---
+    const memberDisplay = document.getElementById('modalMember');
+    const emailStatus = document.getElementById('modalEmailStatus');
+    const btnEmail = document.getElementById('btnEmailContainer');
+
+    if (memberName !== '-') {
+        // Jika Member
+        memberDisplay.innerText = `${memberName} (${email})`;
+        emailStatus.innerText = 'Terkirim';
+        emailStatus.className = 'badge bg-success-subtle text-success border border-success';
+        btnEmail.style.display = 'block'; // Tampilkan tombol Kirim Email
+    } else {
+        // Jika Non-Member (Guest)
+        memberDisplay.innerText = '-';
+        emailStatus.innerText = '-';
+        emailStatus.className = 'text-muted'; 
+        btnEmail.style.display = 'none'; // Sembunyikan tombol Kirim Email
     }
 
-    // 3. Fungsi Tambah/Kurang Qty
-    function updateQty(index, change) {
-        let item = cart[index];
-        let newQty = item.qty + change;
-
-        if (newQty > item.maxStock) {
-            Swal.fire({ icon: 'warning', title: 'Maksimal Stok', text: 'Stok hanya tersedia ' + item.maxStock, timer: 1000, showConfirmButton: false });
-            return;
-        }
-
-        if (newQty > 0) {
-            item.qty = newQty;
-        } else {
-            // Kalau qty jadi 0, hapus item? (Opsional, di sini saya biarkan minimal 1)
-            // removeItem(index); 
-            item.qty = 1; 
-        }
-        updateCartUI();
-    }
-
-    // 4. Hapus Item
-    function removeItem(index) {
-        cart.splice(index, 1);
-        updateCartUI();
-    }
-
-    // 5. Hitung Kembalian
-    function calcChange() {
-        let total = parseInt(document.getElementById('totalAmountInput').value) || 0;
-        let pay = parseInt(document.getElementById('payAmount').value) || 0;
-        let change = pay - total;
-        
-        let display = document.getElementById('changeDisplay');
-        if (pay > 0) {
-            if (change >= 0) {
-                display.innerHTML = `Kembalian: <span class="fw-bold">Rp ${change.toLocaleString('id-ID')}</span>`;
-                display.classList.remove('text-danger');
-                display.classList.add('text-success');
-            } else {
-                display.innerHTML = `Kurang: <span class="fw-bold">Rp ${Math.abs(change).toLocaleString('id-ID')}</span>`;
-                display.classList.remove('text-success');
-                display.classList.add('text-danger');
-            }
-        } else {
-            display.innerText = 'Kembalian: Rp 0';
-        }
-    }
-
-    // 6. Filter Produk (Client Side Search)
-    function filterProduct() {
-        let keyword = document.getElementById('searchProduct').value.toLowerCase();
-        let items = document.querySelectorAll('.product-item');
-
-        items.forEach(item => {
-            let name = item.getAttribute('data-name');
-            if (name.includes(keyword)) {
-                item.style.display = '';
-            } else {
-                item.style.display = 'none';
-            }
-        });
-    }
-
-    // 7. Submit Checkout
-    function submitCheckout() {
-        if (cart.length === 0) {
-            Swal.fire('Keranjang Kosong', 'Pilih menu dulu sebelum bayar!', 'warning');
-            return;
-        }
-
-        // Masukkan data JSON cart ke input hidden
-        document.getElementById('cartDataInput').value = JSON.stringify(cart);
-        
-        // Submit Form
-        document.getElementById('checkoutForm').submit();
-    }
+    // Render Items (Struk)
+    let htmlItems = '';
+    let subtotal = 0;
+    items.forEach(item => {
+        let itemTotal = item.qty * item.price;
+        subtotal += itemTotal;
+        htmlItems += `
+            <div class="d-flex justify-content-between mb-3">
+                <div>
+                    <div class="fw-bold text-dark">${item.qty}x ${item.name}</div>
+                    <small class="text-muted">@ ${new Intl.NumberFormat('id-ID').format(item.price)}</small>
+                </div>
+                <div class="fw-bold">Rp ${new Intl.NumberFormat('id-ID').format(itemTotal)}</div>
+            </div>`;
+    });
     
-    // Notifikasi Sukses dari Controller (Nanti)
-    @if(session('success'))
-        Swal.fire({ icon: 'success', title: 'Transaksi Berhasil!', text: "{{ session('success') }}", timer: 2000 });
-    @endif
+    document.getElementById('itemList').innerHTML = htmlItems;
+    document.getElementById('modalSubtotal').innerText = `Rp ${new Intl.NumberFormat('id-ID').format(subtotal)}`;
+    document.getElementById('modalPromo').innerText = `-Rp ${new Intl.NumberFormat('id-ID').format(subtotal - total)}`;
+    document.getElementById('modalTotal').innerText = `Rp ${new Intl.NumberFormat('id-ID').format(total)}`;
+
+    // Buka Modal
+    var myModal = new bootstrap.Modal(document.getElementById('showTransactionModal'));
+    myModal.show();
+}
 </script>
 @endsection

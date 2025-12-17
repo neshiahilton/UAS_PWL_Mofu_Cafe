@@ -1,176 +1,99 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Struk Pembelian Mofu Cafe</title>
-    <style>
-        /* Gaya dasar */
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #e0f2f7; /* Latar belakang biru Mofu */
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            border: 1px solid #d0e6ed;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-        
-        /* Header */
-        .header {
-            border-bottom: 1px solid #d0e6ed;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
-        .title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #303f56; /* Teks gelap Mofu */
-            margin: 0 0 5px 0;
-        }
-        .subtitle {
-            font-size: 14px;
-            color: #5a7d9a; /* Teks biru Mofu */
-            margin: 0;
-        }
-
-        /* Info Detail (menggunakan tabel agar aman di email) */
-        .info-table {
-            width: 100%;
-            margin-bottom: 20px;
-        }
-        .info-label {
-            font-size: 12px;
-            font-weight: bold;
-            color: #5a7d9a;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-        .info-value {
-            font-size: 16px;
-            color: #303f56;
-        }
-        
-        /* Tabel Item */
-        .items-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #303f56;
-            margin-bottom: 15px;
-        }
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .items-table th, .items-table td {
-            padding: 12px;
-            border-bottom: 1px solid #d0e6ed;
-            text-align: left;
-        }
-        .items-table th {
-            background-color: #7096b6; /* Latar header tabel biru Mofu */
-            color: white;
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-        .items-table .text-end {
-            text-align: right;
-        }
-        
-        /* Total */
-        .total-row td {
-            border-bottom: none;
-            padding-top: 15px;
-            font-weight: bold;
-        }
-        .grand-total {
-            font-size: 22px;
-            color: #2ECC71; /* Hijau */
-        }
-
-        /* Footer Email */
-        .footer {
-            margin-top: 30px;
-            text-align: center;
-            font-size: 12px;
-            color: #5a7d9a;
-        }
-    </style>
+    <meta charset="utf-8">
 </head>
-<body>
-    <div class="container">
-        {{-- Header Halaman --}}
-        <div class="header">
-            <h3 class="title">Struk Transaksi #{{ $transaksi->id }}</h3>
-            <p class="subtitle">Tanggal: {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->format('d F Y, H:i') }}</p>
-        </div>
+<body style="font-family: Arial, sans-serif; color: #444; line-height: 1.6; background-color: #f4f4f4; margin: 0; padding: 20px;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <tr>
+            <td style="background-color: #5A4635; color: #ffffff; padding: 30px; text-align: center;">
+                <h1 style="margin: 0; letter-spacing: 2px; font-size: 24px;">MOFU CAFE</h1>
+                <p style="margin: 5px 0 0; opacity: 0.8; font-size: 14px;">Nota Transaksi Digital</p>
+            </td>
+        </tr>
 
-        {{-- Info Header Transaksi --}}
-        <table class="info-table" role="presentation" border="0" cellpadding="0" cellspacing="0">
-            <tr>
-                <td style="padding-right: 10px;">
-                    <p class="info-label">Kasir</p>
-                    <p class="info-value">{{ $transaksi->nama_kasir }}</p>
-                </td>
-                <td style="padding-left: 10px;">
-                    <p class="info-label">Pembeli</p>
-                    <p class="info-value">{{ $transaksi->nama_pembeli ?? '-' }}</p>
-                </td>
-            </tr>
-            <tr>
-                <td style="padding-right: 10px;">
-                    <p class="info-label">Email Pembeli</p>
-                    <p class="info-value">{{ $transaksi->email_pembeli ?? '-' }}</p>
-                </td>
-                <td style="padding-left: 10px;">
-                    <p class="info-label">Metode Pembayaran</p>
-                    <p class="info-value">{{ $transaksi->metode_pembayaran }}</p>
-                </td>
-            </tr>
-        </table>
-        
-        <hr style="border: 0; border-top: 1px solid #d0e6ed;">
+        <tr>
+            <td style="padding: 30px;">
+                <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-bottom: 2px solid #f4f4f4; padding-bottom: 15px; margin-bottom: 20px;">
+                    <tr>
+                        <td>
+                            <div style="font-size: 12px; color: #9CA3AF; text-transform: uppercase;">PEMBELI</div>
+                            <div style="font-weight: bold; font-size: 16px;">{{ $member }}</div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="font-size: 12px; color: #9CA3AF; text-transform: uppercase;">TANGGAL</div>
+                            <div style="font-weight: bold; font-size: 14px;">{{ $date }}</div>
+                        </td>
+                    </tr>
+                </table>
 
-        {{-- Tabel Item yang Dibeli --}}
-        <h5 class="items-title">Item yang Dibeli</h5>
-        <table class="items-table" role="presentation" border="0" cellpadding="0" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>Produk</th>
-                    <th>Jumlah</th>
-                    <th>Harga Satuan</th>
-                    <th class="text-end">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($transaksi->details as $detail)
-                <tr>
-                    <td>{{ $detail->product->title ?? 'N/A' }}</td>
-                    <td>{{ $detail->jumlah_pembelian }}</td>
-                    <td>Rp {{ number_format($detail->product->price ?? 0, 0, ',', '.') }}</td>
-                    <td class="text-end">Rp {{ number_format($detail->subtotal_harga, 0, ',', '.') }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-            <tfoot>
-                <tr class="total-row">
-                    <td colspan="3" class="text-end" style="font-size: 18px;">Grand Total:</td>
-                    <td class="text-end grand-total">Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}</td>
-                </tr>
-            </tfoot>
-        </table>
+                <p style="font-size: 14px; margin-bottom: 20px;">Nomor Invoice: <strong>{{ $invoice }}</strong></p>
 
-        {{-- Footer Email --}}
-        <div class="footer">
-            <p>Terima kasih telah berkunjung ke Mofu Cafe!</p>
-        </div>
-    </div>
+                <table width="100%" border="0" cellspacing="0" cellpadding="10" style="margin-bottom: 20px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <th align="left" style="color: #9CA3AF; font-size: 12px; text-transform: uppercase;">Item</th>
+                            <th align="center" style="color: #9CA3AF; font-size: 12px; text-transform: uppercase;">Qty</th>
+                            <th align="right" style="color: #9CA3AF; font-size: 12px; text-transform: uppercase;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($details as $item)
+                        <tr>
+                            <td style="border-bottom: 1px solid #eee; font-size: 14px;">{{ $item->menu->name }}</td>
+                            <td align="center" style="border-bottom: 1px solid #eee; font-size: 14px;">{{ $item->quantity }}</td>
+                            <td align="right" style="border-bottom: 1px solid #eee; font-size: 14px;">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+                <div style="background-color: #F9F7F2; padding: 20px; border-radius: 8px;">
+                    @php 
+                        $total_potongan_promo = $details->sum(function($d) { 
+                            return ($d->price_snapshot * $d->quantity) - $d->subtotal; 
+                        }); 
+                    @endphp
+                    
+                    @if($total_potongan_promo > 0)
+                    <table width="100%" style="font-size: 14px; margin-bottom: 5px;">
+                        <tr>
+                            <td>Diskon Promo</td>
+                            <td align="right" style="color: #dc3545;">-Rp {{ number_format($total_potongan_promo, 0, ',', '.') }}</td>
+                        </tr>
+                    </table>
+                    @endif
+
+                    @if($points_used > 0)
+                    <table width="100%" style="font-size: 14px; margin-bottom: 5px;">
+                        <tr>
+                            <td>Poin Digunakan ({{ $points_used }} Poin)</td>
+                            <td align="right" style="color: #dc3545;">-Rp {{ number_format($points_used * 100, 0, ',', '.') }}</td>
+                        </tr>
+                    </table>
+                    @endif
+
+                    <table width="100%" style="border-top: 1px solid #ddd; margin-top: 10px; padding-top: 10px; font-size: 18px; font-weight: bold; color: #5A4635;">
+                        <tr>
+                            <td>TOTAL BAYAR ({{ $payment }})</td>
+                            <td align="right">Rp {{ number_format($total, 0, ',', '.') }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="background-color: #E0F2FE; color: #0369A1; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; font-size: 13px;">
+                    Selamat! Anda mendapatkan <strong>+1 Poin</strong> dari transaksi ini.<br>
+                    Sisa Poin Anda saat ini: <strong>{{ $current_points }} Poin</strong>.
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="text-align: center; padding: 20px; font-size: 12px; color: #9CA3AF;">
+                <p>Terima kasih telah menjadi member setia Mofu Cafe!<br>
+                Simpan nota digital ini sebagai bukti pembayaran yang sah.</p>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

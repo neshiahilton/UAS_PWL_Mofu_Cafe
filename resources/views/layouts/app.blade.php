@@ -323,6 +323,52 @@
             font-weight: 500;
         } 
 
+            /* === TABLE STYLING === */
+    .table-responsive {
+        border-radius: 12px; /* Sudut tabel melengkung */
+        overflow: hidden;
+    }
+    
+    /* Header Tabel */
+    .table thead th {
+        background-color: #EAEAEA; /* Warna abu header sesuai gambar */
+        color: #4A4A4A;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border: none;
+    }
+
+    /* Baris Data */
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #F0F0F0;
+        font-size: 0.9rem;
+    }
+
+        /* === PAGINATION CUSTOM (COKLAT) === */
+    .pagination .page-item .page-link {
+        color: var(--gradient); border-color: #EAEAEA;
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--gradient); border-color: #8B5E3C; color: white;
+    }
+
+    .tab-active-in {
+        background-color: #DCFCE7 !important; color: #166534 !important;
+        border: 1px solid #86EFAC !important; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .tab-active-out {
+        background-color: #FEE2E2 !important; color: #991B1B !important;
+        border: 1px solid #FCA5A5 !important; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    /* Hapus panah input number */
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+        -webkit-appearance: none; margin: 0;
+    }
    </style>
 </head>
 

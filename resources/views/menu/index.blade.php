@@ -5,31 +5,6 @@
 
 
 <style>
-    /* === TABLE STYLING === */
-    .table-responsive {
-        border-radius: 12px; /* Sudut tabel melengkung */
-        overflow: hidden;
-    }
-    
-    /* Header Tabel */
-    .table thead th {
-        background-color: #EAEAEA; /* Warna abu header sesuai gambar */
-        color: #4A4A4A;
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 1rem;
-        border: none;
-    }
-
-    /* Baris Data */
-    .table tbody td {
-        padding: 1rem;
-        vertical-align: middle;
-        border-bottom: 1px solid #F0F0F0;
-        font-size: 0.9rem;
-    }
 
     /* === STYLE DASAR BADGE === */
     .badge-cat {
@@ -85,27 +60,6 @@
     .st-avail { background: #E8F5E9; color: #2E7D32; }
     .st-out { background: #E0E0E0; color: #757575; }
     .dot { width: 6px; height: 6px; border-radius: 50%; }
-
-    /* === PAGINATION CUSTOM (COKLAT) === */
-    .pagination .page-item .page-link {
-        color: #8B5E3C; border-color: #EAEAEA;
-    }
-    .pagination .page-item.active .page-link {
-        background-color: #8B5E3C; border-color: #8B5E3C; color: white;
-    }
-
-    .tab-active-in {
-        background-color: #DCFCE7 !important; color: #166534 !important;
-        border: 1px solid #86EFAC !important; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
-    .tab-active-out {
-        background-color: #FEE2E2 !important; color: #991B1B !important;
-        border: 1px solid #FCA5A5 !important; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
-    /* Hapus panah input number */
-    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
-        -webkit-appearance: none; margin: 0;
-    }
 </style>
 
 @section('content')
@@ -136,7 +90,7 @@
                            name="search" 
                            class="form-control border-start-0 ps-2" 
                            placeholder="Cari nama menu..."
-                           value="{{ request('search') }}"> {{-- Agar tulisan tidak hilang --}}
+                           value="{{ request('search') }}">
                 </div>
             </div>
 
@@ -206,7 +160,7 @@
                         <td>
                         @php
                             // 1. Ambil nama kategori, ubah jadi huruf kecil semua
-                            $catName = $menu->category_name ?? 'Uncategorized';
+                            $catName = $menu->category ? $menu->category->name : 'Uncategorized';
                             $catLower = strtolower($catName);
                             
                             // 2. Default Warna (Coklat/Beige)

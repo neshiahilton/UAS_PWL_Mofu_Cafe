@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 // use App\Models\Product;
-use App\Models\Supplier;
+use App\Models\Menu;
 use App\Models\Transaction;
+use App\Models\Promo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -14,60 +15,45 @@ class DashboardController extends Controller
     /**
      * Menampilkan halaman utama dashboard dengan data ringkasan.
      */
-    public function index(): View
-    {
-        // Gaya Instance: Buat objek untuk setiap model yang akan digunakan
-        $transactionModel = new Transaction(); 
-        $productModel = new Product();
-        $supplierModel = new Supplier();
+    public function index()
+{
+    $today = now()->toDateString();
 
-        // 1. Data untuk KPI Cards
-        // Menggunakan 'total_price' sesuai database
-        $pendapatanHariIni = $transactionModel->whereDate('created_at', today())->sum('total_price');
-        $jumlahTransaksiHariIni = $transactionModel->whereDate('created_at', today())->count();
-        $totalProduk = $productModel->count();
-        $totalSupplier = $supplierModel->count();
+    // 1. Pendapatan Hari Ini (dari tabel transactions kolom total_amount)
+    $pendapatanHariIni = \App\Models\Transaction::whereDate('created_at', $today)->sum('total_amount');
 
-        // 2. Data untuk Grafik Penjualan 7 Hari Terakhir
-        $salesData = $transactionModel->select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(total_price) as total') 
-            )
-            ->where('created_at', '>=', now()->subDays(6))
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->get();
+    // 2. Jumlah Transaksi Hari Ini
+    $jumlahTransaksiHariIni = \App\Models\Transaction::whereDate('created_at', $today)->count();
 
-        // Proses data untuk Chart.js 
-        $chartLabels = [];
-        $chartData = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $date = now()->subDays($i)->format('Y-m-d');
-            $chartLabels[] = now()->subDays($i)->format('D, d M'); // Format: Thu, 16 Oct
-            $chartData[$date] = 0;
-        }
-        foreach ($salesData as $data) {
-            $chartData[$data->date] = $data->total;
-        }
-        $chartData = array_values($chartData);
+    // 3. Total Produk (mengacu ke model Menu)
+    $totalProduk = \App\Models\Menu::count();
 
+    // 4. Total Promo Aktif (Tambahan biar Dashboard lebih informatif)
+    $totalPromo = \App\Models\Promo::where('status', 'active')->count();
 
-        // 3. Data untuk Aktivitas Terbaru
-        // Relasi 'details.product' tetap valid jika Model Transaction sudah diupdate relasinya
-        $aktivitasTerbaru = $transactionModel->with('details.product')
-            ->latest()
-            ->take(5) // Ambil 5 transaksi terakhir
-            ->get();
+    // 5. Aktivitas Terbaru (ambil relasi details dan user sebagai kasir)
+    $aktivitasTerbaru = \App\Models\Transaction::with(['details', 'user'])
+                        ->latest()
+                        ->take(5)
+                        ->get();
 
-        // 4. Kirim semua data ke view 
-        return view('dashboard', compact(
-            'pendapatanHariIni',
-            'jumlahTransaksiHariIni',
-            'totalProduk',
-            'totalSupplier',
-            'chartLabels',
-            'chartData',
-            'aktivitasTerbaru'
-        ));
+    // 6. Data Chart (7 Hari Terakhir)
+    $chartLabels = [];
+    $chartData = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $date = now()->subDays($i);
+        $chartLabels[] = $date->format('d M');
+        $chartData[] = \App\Models\Transaction::whereDate('created_at', $date->toDateString())->sum('total_amount');
     }
+
+    return view('dashboard', compact(
+        'pendapatanHariIni', 
+        'jumlahTransaksiHariIni', 
+        'totalProduk', 
+        'totalPromo', 
+        'aktivitasTerbaru',
+        'chartLabels',
+        'chartData'
+    ));
+}
 }

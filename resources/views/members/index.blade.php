@@ -1,224 +1,251 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Member')
+@section('title', 'Member')
 
 @section('content')
-<div class="content-card">
+
+<style>
+    /* Style Kartu Statistik */
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+    }
+    .stat-card:hover { transform: translateY(-5px); }
     
-    {{-- Header Section --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-1" style="color: #5A4635;">Loyalty Member</h4>
-            <p class="text-muted mb-0">Kelola data pelanggan dan poin reward.</p>
-        </div>
-        <button class="btn-add-new" data-bs-toggle="modal" data-bs-target="#addMemberModal">
-            <i class="fas fa-plus me-1"></i> Daftar Member
-        </button>
-    </div>
+    /* Style Search Bar */
+    .search-input {
+        border-radius: 10px;
+        padding-left: 45px;
+        border: 1px solid #ddd;
+        height: 45px;
+        width: 500px;
+    }
+    .search-container { position: relative; }
+    .search-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+    }
+    
+    /* Status Badges */
+    .status-active { color: #10B981; font-weight: 600; }
+    .status-inactive { color: #EF4444; font-weight: 600; }
+    
+    /* Tombol Mata (View Detail) */
+    .btn-view-detail {
+        background: #F3F4F6;
+        color: #6B7280;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+    .btn-view-detail:hover {
+        background: #E5E7EB;
+        color: #111827;
+        transform: scale(1.1);
+    }
+</style>
 
-    {{-- Alert Error Validasi (Muncul jika ada input salah) --}}
-    @if ($errors->any())
-        <div class="alert alert-danger border-0 mb-4 rounded-3">
-            <ul class="mb-0 small">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- Search Bar --}}
-    <form action="{{ route('members.index') }}" method="GET">
-        <div class="row g-3 mb-4">
-            <div class="col-md-5">
-                <div class="input-group">
-                    <button class="input-group-text bg-white border-end-0 rounded-start-3 ps-3" type="submit">
-                        <i class="fas fa-search text-muted"></i>
-                    </button>
-                    <input type="text" name="search" class="form-control border-start-0 ps-2" 
-                           placeholder="Cari nama atau no hp..." value="{{ request('search') }}">
+<div class="content-card"> 
+    
+    <div class="row mb-4 mt-4">
+        <div class="col-md-4">
+            <div class="card stat-card p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Total Member</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-end mt-3">
+                    <h2 class="mb-0 fw-bold">{{ $totalMembers }}</h2>
+                    <i class="fas fa-users fa-2x text-primary opacity-25"></i>
                 </div>
             </div>
         </div>
-    </form>
 
-    {{-- Tabel Member --}}
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead style="background-color: #F9FAFB;">
-                <tr>
-                    <th class="ps-4 text-secondary text-uppercase" style="font-size: 0.75rem;">Nama Member</th>
-                    <th class="text-secondary text-uppercase" style="font-size: 0.75rem;">Kontak</th>
-                    <th class="text-secondary text-uppercase" style="font-size: 0.75rem;">Poin Loyalty</th>
-                    <th class="text-secondary text-uppercase" style="font-size: 0.75rem;">Nilai Tukar</th>
-                    <th class="text-center text-secondary text-uppercase" style="font-size: 0.75rem;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($members as $member)
-                <tr>
-                    <td class="ps-4 fw-bold text-dark">{{ $member->name }}</td>
-                    <td>
-                        <div class="small text-dark fw-semibold"><i class="fas fa-phone-alt me-1 text-muted"></i> {{ $member->phone }}</div>
-                        <div class="small text-muted">{{ $member->email ?? '-' }}</div>
-                    </td>
-                    <td>
-                        <span class="badge rounded-pill bg-warning text-dark px-3">
-                            <i class="fas fa-star me-1"></i> {{ $member->points }} Poin
-                        </span>
-                    </td>
-                    <td>
-                        {{-- Hitungan: 1 Poin = Rp 1.000 --}}
-                        <div class="fw-bold text-success small">
-                            Setara Rp {{ number_format($member->points * 1000, 0, ',', '.') }}
-                        </div>
-                    </td>
-                    <td class="text-center">
-                        <div class="d-flex justify-content-center gap-2">
-                            {{-- Tombol Edit (Trigger JS) --}}
-                            <button type="button" class="btn btn-sm btn-light text-primary"
-                                onclick="editMember({{ $member }})">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            
-                            {{-- Form Delete --}}
-                            <form action="{{ route('members.destroy', $member->id) }}" method="POST" class="d-inline form-delete">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-light text-danger">
-                                    <i class="fas fa-trash-alt"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="text-center py-5 text-muted">Belum ada data member.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    {{-- Pagination --}}
-    <div class="mt-4">
-        {{ $members->links('pagination::bootstrap-5') }}
-    </div>
-</div>
-
-{{-- === MODAL TAMBAH MEMBER === --}}
-<div class="modal fade" id="addMemberModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="fw-bold" style="color: #5A4635;">Tambah Member Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="col-md-4">
+            <div class="card stat-card p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Member baru (bulan ini)</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-end mt-3">
+                    <h2 class="mb-0 fw-bold">{{ $newMembersThisMonth }}</h2>
+                    <i class="fas fa-user-plus fa-2x text-success opacity-25"></i>
+                </div>
             </div>
-            <form action="{{ route('members.store') }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">NAMA LENGKAP</label>
-                        <input type="text" name="name" class="form-control" required placeholder="Contoh: Andi Saputra">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">NO HP (WAJIB)</label>
-                        <input type="number" name="phone" class="form-control" required placeholder="08123...">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">EMAIL (OPSIONAL)</label>
-                        <input type="email" name="email" class="form-control" placeholder="nama@email.com">
-                    </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Top Spender</span>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn text-white fw-bold" style="background-color: #8B5E3C;">Simpan</button>
+                <div class="d-flex justify-content-between align-items-end mt-3">
+                    <div>
+                        @if($topSpender)
+                            <h4 class="mb-0 fw-bold">{{ $topSpender->name }}</h4>
+                            <small class="text-warning"><i class="fas fa-star"></i> {{ $topSpender->points }} Pts</small>
+                        @else
+                            <h4 class="mb-0 fw-bold">0</h4>
+                        @endif
+                    </div>
+                    <i class="fas fa-star fa-2x text-warning opacity-25"></i>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
-</div>
 
-{{-- === MODAL EDIT MEMBER === --}}
-<div class="modal fade" id="editMemberModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="fw-bold" style="color: #5A4635;">Edit Data Member</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="formEditMember" method="POST">
-                @csrf @method('PUT')
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">NAMA LENGKAP</label>
-                        <input type="text" name="name" id="editName" class="form-control" required>
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <form action="{{ route('members.index') }}" method="GET">
+                    <div class="search-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="search" class="form-control search-input" 
+                               placeholder="cari nama, email, no telp" value="{{ request('search') }}">
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label small fw-bold text-muted">NO HP</label>
-                            <input type="number" name="phone" id="editPhone" class="form-control">
-                        </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th width="40%">Member Info</th>
+                        <th>Kontak</th>
+                        <th class="text-center">Point</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($members as $member)
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ $member->name }}</div>
+                            <small class="text-muted">{{ $member->email ?? '-' }}</small>
+                        </td>
+                        <td>{{ $member->phone }}</td>
+                        <td class="text-center"><span class="fw-bold">{{ $member->points }}</span></td>
                         
-                        {{-- BAGIAN POIN KITA KUNCI --}}
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label small fw-bold text-muted">POIN SAAT INI</label>
-                            {{-- class="form-control-plaintext" membuat input terlihat menyatu dengan background --}}
-                            {{-- readonly membuat user tidak bisa mengetik --}}
-                            <input type="text" id="editPoints" class="form-control-plaintext fw-bold fs-5 text-warning" readonly>
-                            <small class="text-muted" style="font-size: 0.7rem;">*Poin bertambah otomatis dari transaksi</small>
+                        <td class="text-center">
+                            <button type="button" class="btn-view-detail"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#detailMemberModal"
+                                    data-name="{{ $member->name }}"
+                                    data-email="{{ $member->email ?? '-' }}"
+                                    data-phone="{{ $member->phone }}"
+                                    data-points="{{ $member->points }}"
+                                    data-joined="{{ $member->created_at->translatedFormat('d F Y') }}"
+                                    title="Lihat Detail">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-user-slash fa-3x mb-3 text-secondary opacity-25"></i><br>
+                            Data Member belum tersedia.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">
+                Menampilkan {{ $members->firstItem() }} - {{ $members->lastItem() }} dari {{ $members->total() }} data
+            </small>
+            <div>{{ $members->links() }}</div>
+        </div>
+
+</div>
+
+<div class="modal fade" id="detailMemberModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            
+            <div class="position-absolute top-0 end-0 p-3" style="z-index: 10;">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 text-center">
+                
+                <div class="d-flex justify-content-center mb-3">
+                    <div id="modalAvatar" class="d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" 
+                         style="width: 80px; height: 80px; border-radius: 50%; background-color: #8B5E3C; font-size: 2rem;">
+                    </div>
+                </div>
+
+                <h4 class="fw-bold mb-1" id="modalName">Nama Member</h4>
+                <p class="text-muted small mb-4">Member sejak <span id="modalJoined">...</span></p>
+
+                <div class="p-3 mb-4" style="background-color: #D1FAE5; border-radius: 15px; border: 1px solid #10B981;">
+                    <span class="d-block text-uppercase fw-bold text-success small mb-1" style="letter-spacing: 1px;">TOTAL POIN AKTIF</span>
+                    <h1 class="fw-bold text-success mb-0" id="modalPoints">0</h1>
+                    <small class="text-success fw-bold">Setara Rp <span id="modalRupiah">0</span></small>
+                </div>
+
+                <div class="text-start">
+                    <div class="mb-3">
+                        <label class="small text-muted fw-bold mb-1">NOMOR HP</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-phone text-success"></i></span>
+                            <input type="text" id="modalPhone" class="form-control border-start-0 bg-white" readonly>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">EMAIL</label>
-                        <input type="email" name="email" id="editEmail" class="form-control">
+
+                    <div class="mb-0">
+                        <label class="small text-muted fw-bold mb-1">EMAIL</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-envelope text-primary"></i></span>
+                            <input type="text" id="modalEmail" class="form-control border-start-0 bg-white" readonly>
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn text-white fw-bold" style="background-color: #0284C7;">Update</button>
-                </div>
-            </form>
+
+            </div>
         </div>
     </div>
 </div>
 
-@endsection
-
-@section('scripts')
 <script>
-    // Logic SweetAlert (Sama kayak Menu)
     document.addEventListener('DOMContentLoaded', function () {
-        @if(session('success'))
-            Swal.fire({ icon: "success", title: "Berhasil", text: "{{ session('success') }}", showConfirmButton: false, timer: 1500 });
-        @endif
+        var detailModal = document.getElementById('detailMemberModal');
+        
+        detailModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            
+            var name = button.getAttribute('data-name');
+            var email = button.getAttribute('data-email');
+            var phone = button.getAttribute('data-phone');
+            var points = button.getAttribute('data-points');
+            var joined = button.getAttribute('data-joined');
 
-        document.querySelectorAll('.form-delete').forEach(form => {
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Hapus Member?', text: "Data poin juga akan hilang!", icon: 'warning',
-                    showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Ya, Hapus!'
-                }).then((result) => { if (result.isConfirmed) this.submit(); });
-            });
+            var rupiah = new Intl.NumberFormat('id-ID').format(points * 100);
+
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalEmail').value = email;
+            document.getElementById('modalPhone').value = phone;
+            document.getElementById('modalPoints').textContent = points;
+            document.getElementById('modalJoined').textContent = joined;
+            document.getElementById('modalRupiah').textContent = rupiah;
+
+            var initial = name.charAt(0).toUpperCase();
+            document.getElementById('modalAvatar').textContent = initial;
         });
     });
-
-    // Logic Edit Member (Isi Modal Otomatis)
-    function editMember(data) {
-        // Isi form dengan data JSON dari tombol
-        document.getElementById('editName').value = data.name;
-        document.getElementById('editPhone').value = data.phone;
-        document.getElementById('editEmail').value = data.email;
-        document.getElementById('editPoints').value = data.points;
-
-        // Set URL Form Action update secara dinamis
-        let url = "{{ route('members.update', ':id') }}";
-        url = url.replace(':id', data.id);
-        document.getElementById('formEditMember').action = url;
-
-        // Tampilkan Modal
-        new bootstrap.Modal(document.getElementById('editMemberModal')).show();
-    }
 </script>
+
 @endsection

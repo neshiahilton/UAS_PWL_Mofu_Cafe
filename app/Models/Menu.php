@@ -25,6 +25,7 @@ class Menu extends Model
         'description',
         'price',
         'stock',
+        'status'
     ];
 
     /**

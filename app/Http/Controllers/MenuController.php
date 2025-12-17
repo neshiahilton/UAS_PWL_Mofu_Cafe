@@ -19,37 +19,31 @@ class MenuController extends Controller
      *
      * @return void
      */
-    public function index(Request $request) : View
+    public function index(Request $request) 
     {
-        // 1. Ambil Kategori untuk Dropdown Filter
+        // --- UBAH BAGIAN INI ---
+        // Tambahkan where('status', 'active') agar menu yang inaktif tidak muncul
+        $query = Menu::with(['promo', 'category'])->where('status', 'active'); 
+
+        // Logika Search
+        if ($request->has('search') && $request->search != null) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        // Eksekusi data untuk API
+        if ($request->wantsJson() || $request->is('api/*')) {
+            $menus = $query->get();
+            return response()->json([
+                'success' => true,
+                'data' => $menus
+            ]);
+        }
+
         $categories = Category::all();
 
-        // 2. Mulai Query Menu (Pakai method get_menu kamu yang lama)
-        $menuModel = new Menu;
-        $query = $menuModel->get_menu();
-
-        // 3. Logika SEARCH (Berdasarkan Nama)
-        if ($request->has('search') && $request->search != null) {
-            $query->where('menu.name', 'LIKE', '%' . $request->search . '%');
-        }
-
-        // 4. Logika FILTER KATEGORI
-        if ($request->has('category_id') && $request->category_id != 'all') {
-            $query->where('menu.category_id', $request->category_id);
-        }
-
-        // 5. Logika FILTER STATUS (Tersedia / Habis)
-        if ($request->has('status') && $request->status != 'all') {
-            if ($request->status == 'available') {
-                $query->where('menu.stock', '>', 0);
-            } elseif ($request->status == 'empty') {
-                $query->where('menu.stock', '<=', 0);
-            }
-        }
-
-        // 6. Eksekusi Pagination (Jangan lupa appends agar filter tidak hilang saat ganti halaman)
+        // Eksekusi data untuk Web Blade
         $menus = $query->latest()->paginate(10)->appends($request->all());
-
+        
         return view('menu.index', compact('menus', 'categories'));
     }
 
@@ -199,20 +193,24 @@ class MenuController extends Controller
      * * @param mixed $id
      * @return RedirectResponse
      */
-    public function destroy($id): RedirectResponse
+    public function destroy($id)
     {
-        $menuModel = new Menu;
-        $menu = $menuModel->get_menu()->where("menu.id", $id)->firstOrFail();
+        $menu = Menu::findOrFail($id);
+        
+        // Cek apakah menu ini sudah ada di riwayat transaksi
+        $adaTransaksi = \App\Models\TransactionDetail::where('menu_id', $id)->exists();
 
-        // delete old image
-        Storage::disk('public')->delete('menu_images/'.$menu->image);
+        if ($adaTransaksi) {
+            // JANGAN DIHAPUS, tapi ubah statusnya jadi inactive
+            $menu->update(['status' => 'inactive']);
+            
+            return back()->with('success', 'Menu memiliki riwayat transaksi. Status berhasil diubah menjadi Inaktif agar laporan tetap aman.');
+        }
 
-        // delete menu (Harus panggil delete pada instance model Eloquent murni, bukan hasil query builder get_menu)
-        // Jadi kita find ulang pakai ID agar aman
-        $menuToDelete = Menu::find($id);
-        $menuToDelete->delete();
-
-        return redirect()->route('menu.index')->with(['success' => 'Data Menu Berhasil Dihapus!']);
+        // Jika belum pernah ada transaksi sama sekali, baru boleh dihapus permanen
+        $menu->delete();
+        
+        return back()->with('success', 'Menu berhasil dihapus permanen.');
     }
 
     /**
